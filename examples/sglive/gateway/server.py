@@ -36,13 +36,14 @@ from gateway.executor import (
     Emit,
     Executor,
     Tabs,
+    executor_headers,
     released_on_cancel,
 )
 from gateway.listen_ahead import LISTEN_AHEAD, AsrPartials, ListenAhead
 from gateway.memory import EventKind, SessionMemory
 from gateway.native_client import NativeDesktopClient
 from gateway.router import KEYS, instant, route_request
-from gateway.warmup import warm_up
+from gateway.warmup import is_own_server, warm_up
 from playwright.async_api import async_playwright
 
 if MACOS:
@@ -73,6 +74,7 @@ MAX_CANCELLED_RESPONSES = 32
 MIC_RATE = 16000
 # note (Wilson Zheng): people pause longer than httpx's 5 s between two spoken requests, and a new connection to a hosted endpoint took 0.6 s.
 HTTP_LIMITS = httpx.Limits(keepalive_expiry=60)
+CONNECT_TIMEOUT_S = 5
 # A gateway inside a signed app must write outside the app: a new file in there breaks the signature.
 SESSION_LOG = (
     Path(settings.session_log_dir or ROOT / "results" / "sessions")
@@ -242,6 +244,7 @@ class Gateway:
         self.front_seq = 0
         self.mic_ms = 0.0
         self.http = ModelClient(timeout=60, limits=HTTP_LIMITS)
+        self.connecting: asyncio.Task[None] | None = None
         self.speech: list[bytes] = []
         self.preroll: collections.deque[bytes] = collections.deque(maxlen=2)
         self.silence_s = 0.0
@@ -825,6 +828,31 @@ class Gateway:
         )
         return executor
 
+    async def connect_early(self) -> None:
+        """Opens the connections of the router and the first step while the user is still talking; listing the models costs no tokens."""
+        separate = VISION_URL != EXECUTOR_URL
+        servers = (
+            (EXECUTOR_URL, EXECUTOR_MODEL, "EXECUTOR_API_KEY"),
+            (
+                VISION_URL,
+                VISION_MODEL,
+                "VISION_API_KEY" if separate else "EXECUTOR_API_KEY",
+            ),
+        )
+        # note (Wilson Zheng): a server that is down fails the request itself, which reports it.
+        await asyncio.gather(
+            *(
+                self.http.get(
+                    f"{url}/models",
+                    headers=executor_headers(key_variable),
+                    timeout=CONNECT_TIMEOUT_S,
+                )
+                for url, model, key_variable in servers
+                if not is_own_server(url) and not model.startswith("claude-")
+            ),
+            return_exceptions=True,
+        )
+
     async def begin_task(
         self,
         text: str,
@@ -1329,6 +1357,10 @@ class Gateway:
                 )
                 self.carried_bytes = len(self.carried)
                 self.carried = b""
+                if self.connecting is None or self.connecting.done():
+                    self.connecting = asyncio.create_task(self.connect_early())
+                else:
+                    pass
             elif self.pending:
                 # The user kept talking: what was computed from the partial utterance is discarded.
                 self.pending.cancel()
