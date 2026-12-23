@@ -360,7 +360,7 @@ def test_planning_again_does_not_warm_frames_for_the_failed_run() -> None:
     async def check(session: Session) -> None:
         with (
             patch.object(executor, "FramePrefill", Prefill),
-            patch.object(executor, "PREFILL", True),
+            patch.object(executor, "DRAFT_STEPS", True),
             patch.object(executor, "SETTLE_S", 0.3),
         ):
             await session.say_final("fill the name with Ada")

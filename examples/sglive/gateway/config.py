@@ -68,6 +68,11 @@ class Settings(BaseModel):
     speculate: bool = option(
         True, "executor", "start the first step while the router decides"
     )
+    draft_steps: bool = option(
+        True,
+        "executor",
+        "write the next reply while a click settles, on a server of your own",
+    )
 
     desktop: bool = option(False, "screen", "operate the real macOS or Windows desktop")
     headed: bool = option(False, "screen", "show the browser window")
