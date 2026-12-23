@@ -634,7 +634,7 @@ def check_imports():
                 for alias in node.names:
                     name = f"{node.module}.{alias.name}"
                     found.add(name if (ROOT / f"{name.replace('.', '/')}.py").exists() else node.module)
-        graph[dotted(str(file.relative_to(ROOT)))] = found
+        graph[dotted(file.relative_to(ROOT).as_posix())] = found
     done = set()
 
     def visit(name, path):
@@ -660,7 +660,7 @@ def main():
     write("tests/patching.py", PATCHING)
     move_settings()
     for file in sorted(ROOT.rglob("*.py")):
-        path = str(file.relative_to(ROOT))
+        path = file.relative_to(ROOT).as_posix()
         if path.startswith(("gateway/", "tests/", "bench/")):
             Importer(path, splits).run()
     for old, new, path in EDITS:
