@@ -153,6 +153,13 @@ EDITS = [
     ("from gateway import executor\\n", "from gateway.executor import executor\\n", "tests/test_config.py"),
     ("from gateway import server\\n", "from gateway.session import gateway\\n", "tests/test_session_tasks.py"),
     ("print(server.SESSION_LOG.parent)", "print(gateway.SESSION_LOG.parent)", "tests/test_session_tasks.py"),
+    ("""    def patch(self, target: object, name: str, value: object) -> None:
+        patcher = patch.object(target, name, value, create=True)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+""", """    def patch(self, package: str, name: str, value: object) -> None:
+        self.enterContext(patched(package, name, value))
+""", "tests/test_listen_prefill.py"),
     ('setattr(gateway, "uia"', 'setattr(gateway.desktop, "uia"', "tests/test_desktop.py"),
     ("`gateway/executor.py`", "`gateway/executor/`", "README.md"),
     ("`gateway/memory.py`", "`gateway/session/memory.py`", "README.md"),
@@ -528,6 +535,14 @@ class Importer:
                 self.patch_all = True
                 self.replace(node.func, "patch_all")
                 self.replace(target, f'monkeypatch, "{split.key}"')
+            elif function == "self.patch":
+                handled.add(id(target))
+                self.replace(target, f'"{split.key}"')
+            elif function == "patch.object" and not isinstance(node.args[1], ast.Constant):
+                handled.add(id(target))
+                self.patch_all = True
+                self.replace(node.func, "patched")
+                self.replace(target, f'"{split.key}"')
             elif function in ("monkeypatch.setattr", "patch.object"):
                 name = node.args[1].value
                 modules = split.readers(name)
