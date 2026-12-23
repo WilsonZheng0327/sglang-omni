@@ -8,7 +8,6 @@ import collections
 import importlib.util
 import io
 import json
-import os
 import re
 import subprocess
 import sys
@@ -155,7 +154,7 @@ BAR_MODULE = "gateway.bar_macos" if sys.platform == "darwin" else "gateway.bar_w
 # What the bar's window is drawn with, on the platforms that have a bar. Desktop mode requires these; browser mode runs without them, and then without the bar.
 BAR_PACKAGES = {"darwin": ("AppKit", "Quartz"), "win32": ("tkinter",)}
 # Start the first screenshot step while the router decides; it acts only if the route is "look".
-SPECULATE = os.environ.get("SPECULATE") == "1"
+SPECULATE = settings.speculate
 
 
 def only_vocabulary(text: str) -> bool:
