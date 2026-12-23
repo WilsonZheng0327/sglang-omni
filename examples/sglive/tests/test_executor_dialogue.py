@@ -60,7 +60,7 @@ def line_executor(
     monkeypatch.setattr(executor, "DESKTOP", True)
     monkeypatch.setattr(executor, "MACOS", False)
     monkeypatch.setattr(executor, "STYLE", "line")
-    monkeypatch.setattr(executor, "PREFILL", False)
+    monkeypatch.setattr(executor, "DRAFT_STEPS", False)
     monkeypatch.setattr(executor, "DUMP_DIR", None)
     monkeypatch.setattr(executor, "MAX_STEPS", 30)
     monkeypatch.setattr(executor, "SETTLE_S", 0)

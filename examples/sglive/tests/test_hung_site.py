@@ -146,7 +146,7 @@ def test_a_link_that_hangs_every_time_ends_the_request(
             monkeypatch.setattr(Page, "screenshot", quick)
             monkeypatch.setattr(Executor, "deltas", deltas)
             if prefill:
-                monkeypatch.setattr(executor, "PREFILL", True)
+                monkeypatch.setattr(executor, "DRAFT_STEPS", True)
                 monkeypatch.setattr(executor, "SETTLE_S", 0.4)
                 monkeypatch.setattr(FramePrefill, "warm", lambda self, request: None)
             await asyncio.wait_for(start(), timeout=20)

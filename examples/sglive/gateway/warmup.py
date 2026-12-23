@@ -4,14 +4,12 @@ from __future__ import annotations
 
 import asyncio
 import io
-import ipaddress
 import sys
 import time
 from contextlib import suppress
-from urllib.parse import urlsplit
 
 import httpx
-from gateway.executor import VIEWPORT, Executor, FramePrefill, Tabs
+from gateway.executor import VIEWPORT, Executor, FramePrefill, Tabs, is_own_server
 from gateway.listen_ahead import never, no_events
 from gateway.router import route_request
 from PIL import Image
@@ -27,15 +25,6 @@ class NoScreen(Tabs):
 
     async def describe(self) -> str:
         return ""
-
-
-def is_own_server(url: str) -> bool:
-    """Whether the address is a loopback or private one; anything else may be a hosted endpoint that charges for each request."""
-    host = urlsplit(url).hostname
-    try:
-        return host == "localhost" or not ipaddress.ip_address(host).is_global
-    except ValueError:
-        return False
 
 
 async def is_warmable(server: Executor) -> bool:

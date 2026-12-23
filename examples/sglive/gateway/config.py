@@ -65,6 +65,11 @@ class Settings(BaseModel):
         "line", "executor", "action lines or streamed function calls"
     )
     max_steps: int = option(25, "executor", "most steps in one request")
+    draft_steps: bool = option(
+        True,
+        "executor",
+        "write the next reply while a click settles, on a server of your own",
+    )
 
     desktop: bool = option(False, "screen", "operate the real macOS or Windows desktop")
     headed: bool = option(False, "screen", "show the browser window")
