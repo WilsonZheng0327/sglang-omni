@@ -106,9 +106,12 @@ STOP_SENTENCE = re.compile(
 MISHEARD_STOP = re.compile(r"\W*(?:听(?:一下)?\W*)+")
 # An utterance carried into the next is kept to this much audio, so steady noise cannot grow it without end.
 MAX_CARRIED_BYTES = 12 * 16000 * 2
+YES_WORD = (
+    r"(?:确认(?:发送)?|确定|是的|好的|ok(?:ay)?|yes(?:,? send it)?|confirm|go ahead)"
+)
+# note (Wilson Zheng): people say yes twice, as in "Yes. Go ahead."; any other word, or a comma at the end, still declines.
 YES_WORDS = re.compile(
-    r"\s*(?:确认(?:发送)?|确定|是的|好的|ok(?:ay)?|yes(?:,? send it)?|confirm|go ahead)[\s。.!！]*",
-    re.IGNORECASE,
+    rf"\s*{YES_WORD}(?:[\s，,。.!！]*{YES_WORD})*[\s。.!！]*", re.IGNORECASE
 )
 QUESTION_FILLER = re.compile(
     r"[\s，,。.!！？?；;:：]*(?:(?:嗯+|呃+|啊+|那个|uh+|um+|hmm+)[\s，,。.!！？?；;:：]*)+",
