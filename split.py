@@ -153,6 +153,7 @@ EDITS = [
     ("from gateway import executor\\n", "from gateway.executor import executor\\n", "tests/test_config.py"),
     ("from gateway import server\\n", "from gateway.session import gateway\\n", "tests/test_session_tasks.py"),
     ("print(server.SESSION_LOG.parent)", "print(gateway.SESSION_LOG.parent)", "tests/test_session_tasks.py"),
+    ('setattr(gateway, "uia"', 'setattr(gateway.desktop, "uia"', "tests/test_desktop.py"),
     ("`gateway/executor.py`", "`gateway/executor/`", "README.md"),
     ("`gateway/memory.py`", "`gateway/session/memory.py`", "README.md"),
     ("`gateway/bar.py`", "`gateway/bar/`", "README.md"),
