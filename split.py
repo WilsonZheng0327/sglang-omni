@@ -41,7 +41,8 @@ EXECUTOR = {
         "DESKTOP MACOS VIEWPORT STYLE NOTES"),
     "prompts": ("What the executor's model is told: the rules, the action lines and the tools.", None, None,
         "COMPUTER SHORTCUTS GRID_COORDS COMMUNICATION_RULES LINE_RULES BROWSER_LINES DESKTOP_LINES NO_ACTION_NOTE NOTE_PLACE "
-        "NOTE_LINES NOTE_RULE CALLS_PER_STEP MAX_LINES BATCH_RULE SYSTEM_PROMPT TOOLS_PROMPT DESKTOP_PROMPT XY DRAG_END_XY tool TOOLS"),
+        "NOTE_LINES NOTE_RULE CALLS_PER_STEP MAX_LINES BATCH_RULE SYSTEM_PROMPT TOOLS_PROMPT DESKTOP_PROMPT XY DRAG_END_XY tool TOOLS "
+        "DESKTOP_RULES uses_pixel_coordinates pixel_coords_sentence tools_prompt tools_definitions"),
     "requests": ("The parts of a Chat Completions request.", None, None,
         "LINE_MAX_TOKENS REASONING_TOKENS executor_headers with_reasoning LineImages line_body data_url request_key sse_payload"),
     "prefill": ("Sends the next step's request early, while a click settles.", None, None,
@@ -61,7 +62,7 @@ EXECUTOR = {
         "BUTTONS ROLES PRESSED_JS OWN_NAMES_JS FOCUSED_FIELD_JS SUBMITS TEXT_INPUTS"),
     "tabs": ("The browser tabs the executor works in.", None, None, "Tabs"),
     "model": ("Asks the model for the next actions.", "ModelCalls", "The part of the executor that talks to the model.",
-        "KEPT_SCREENSHOTS KEPT_TURNS Executor.request Executor.ask_tools_model Executor.ask_model Executor.ask_for_action "
+        "pixel_to_grid Executor.pixel_coordinates Executor.line_system_prompt Executor.tool_line KEPT_SCREENSHOTS KEPT_TURNS Executor.request Executor.ask_tools_model Executor.ask_model Executor.ask_for_action "
         "Executor.step_text Executor.step_request Executor.deltas Executor.read_chunk Executor.read_text "
         "Executor.read_action Executor.clarified_task Executor.from_pixels"),
     "checks": ("Checks that an action still lands where the model aimed, and asks before a risky one.", "PageChecks",
