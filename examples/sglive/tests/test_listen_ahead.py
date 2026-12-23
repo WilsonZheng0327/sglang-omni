@@ -766,9 +766,13 @@ def test_first_step_after_a_draft_click_waits_for_the_page() -> None:
             )
             return await screenshot(self)
 
-        with patch.object(executor, "SETTLE_S", 0.4):
-            with patch.object(Executor, "screenshot", timed):
-                await session.say_final("fill the name")
+        # An early frame of --draft-steps comes before the page has settled.
+        with (
+            patch.object(executor, "DRAFT_STEPS", False),
+            patch.object(executor, "SETTLE_S", 0.4),
+            patch.object(Executor, "screenshot", timed),
+        ):
+            await session.say_final("fill the name")
         # NaN before the click: only the screenshots taken after it are timed.
         after = [ms for ms in state["steps"] if ms is not None and ms == ms]
         assert after and after[0] >= 380
