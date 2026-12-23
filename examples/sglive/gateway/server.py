@@ -71,6 +71,8 @@ START_URL = settings.start_url or (ROOT / "testpage" / "form.html").as_uri()
 FRONT_FRAME_PERIOD_S = 4
 MAX_CANCELLED_RESPONSES = 32
 MIC_RATE = 16000
+# note (Wilson Zheng): people pause longer than httpx's 5 s between two spoken requests, and a new connection to a hosted endpoint took 0.6 s.
+HTTP_LIMITS = httpx.Limits(keepalive_expiry=60)
 # A gateway inside a signed app must write outside the app: a new file in there breaks the signature.
 SESSION_LOG = (
     Path(settings.session_log_dir or ROOT / "results" / "sessions")
@@ -190,6 +192,17 @@ def trace(line: str) -> None:
         pass
 
 
+class ModelClient(httpx.AsyncClient):
+    """Sends a request again when the server closed the idle connection while the request was on its way."""
+
+    async def send(self, request: httpx.Request, **options: bool) -> httpx.Response:
+        try:
+            return await super().send(request, **options)
+        except httpx.RemoteProtocolError:
+            # note (Wilson Zheng): an SGLang server closes after 5 s idle; a request sent around then failed in 36 of 150 tries through an SSH tunnel.
+            return await super().send(request, **options)
+
+
 class Gateway:
     def __init__(self) -> None:
         self.clients: set[WebSocket] = set()
@@ -228,7 +241,7 @@ class Gateway:
         self.cancel_pending = False
         self.front_seq = 0
         self.mic_ms = 0.0
-        self.http = httpx.AsyncClient(timeout=60)
+        self.http = ModelClient(timeout=60, limits=HTTP_LIMITS)
         self.speech: list[bytes] = []
         self.preroll: collections.deque[bytes] = collections.deque(maxlen=2)
         self.silence_s = 0.0
@@ -1497,7 +1510,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "Native audio playback is unsupported; use --front-ws off with --native-client."
         )
     if gateway.http.is_closed:
-        gateway.http = httpx.AsyncClient(timeout=60)
+        gateway.http = ModelClient(timeout=60, limits=HTTP_LIMITS)
     else:
         pass
     warming = asyncio.create_task(warm_up(gateway, ASR_URL, VOCABULARY))
